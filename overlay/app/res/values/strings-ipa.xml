@@ -11,6 +11,7 @@
     <string name="fetch_waiting">Waiting for the iOS source…</string>
     <string name="fetch_error">Cannot reach the iOS source. Check the USB cable and adb reverse on the computer.</string>
     <string name="fetch_error_apple">Cannot reach Apple\'s server. Check the internet connection.</string>
+    <string name="fetch_missing">Some parts of iOS still need downloading. Reconnect to the internet to continue.</string>
     <string name="fetch_hide">Hide</string>
     <string name="fetch_files">Downloading iOS files…</string>
 

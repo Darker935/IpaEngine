@@ -76,11 +76,20 @@ final class LazyStore {
 
     /** What to tell the user when parts cannot be fetched. */
     static String unreachable(Context c) {
+        return unreachable(c, R.string.fetch_error_apple);
+    }
+
+    /** The same while iOS runs: the parts it has work, others are still to come. */
+    static String missing(Context c) {
+        return unreachable(c, R.string.fetch_missing);
+    }
+
+    private static String unreachable(Context c, int fromApple) {
         boolean apple = false;
         try {
             apple = source(Kernel.home(c)).startsWith("ipsw");
         } catch (IOException ignored) { }
-        return c.getString(apple ? R.string.fetch_error_apple : R.string.fetch_error);
+        return c.getString(apple ? fromApple : R.string.fetch_error);
     }
 
     /** Ends the store's process, if it runs. */

@@ -8,6 +8,7 @@
     <string name="fetch_waiting">في انتظار مصدر iOS…</string>
     <string name="fetch_error">لا يمكن الوصول إلى مصدر iOS. تحقق من كابل USB ومن adb reverse على الكمبيوتر.</string>
     <string name="fetch_error_apple">تعذّر الوصول إلى خادم Apple. تحقق من اتصال الإنترنت.</string>
+    <string name="fetch_missing">لا تزال بعض أجزاء iOS بحاجة إلى التنزيل. أعد الاتصال بالإنترنت للمتابعة.</string>
     <string name="fetch_hide">إخفاء</string>
     <string name="fetch_files">جارٍ تنزيل ملفات iOS…</string>
 
