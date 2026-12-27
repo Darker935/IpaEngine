@@ -11,8 +11,6 @@ Import an `.ipa`, tap it, and it opens like any Android app.<br>
 
 ### [Download the APK](https://github.com/Ma7moud3ly/IpaEngine/releases/latest)
 
-[How to install](#install)
-
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Android%20arm64-3DDC84?logo=android&logoColor=white)
 [![Based on iDroid](https://img.shields.io/badge/based%20on-iDroid%20v0.11.0-34C470)](https://github.com/tiann/iDroid)
@@ -145,9 +143,13 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 - **The engine at a glance.** The home screen shows the memory, processor, processes and storage in use, and which app is
   running. You can close that app, or stop iOS. A small label over the app shows when iOS downloads files.
 - **Home-screen shortcuts** open straight into the app.
+- **Landscape apps** open in landscape. Other apps turn with the phone, when they support it and Android's
+  rotation is not locked.
 - **Permission questions.** When an app asks for the camera or your photos, iOS's question shows as an Android dialog.
 - **Android's back** goes back inside the iOS app first. From the app's first screen it brings you to your app list.
 - **Stop iOS** from the home screen or the notification when you are done, to save battery and memory.
+- **Record logs** of one app (not in iDroid). Its menu records what the app asks of iOS and what it prints, to report a
+  white screen, a crash or a button that does nothing ([how](docs/logging.md)).
 - **Settings:** light or dark theme, English or Arabic, sharp or fast graphics, battery optimization, stop iOS, and share logs.
 
 ## Requirements
@@ -159,7 +161,7 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 | **Memory** | 4 GB RAM or more. Tested with 6 GB and 12 GB; 4 GB is not tested yet. |
 | **Free storage** | 3 GB for the install, plus your apps |
 | **GPU** | a GPU iDroid supports ([iDroid's KNOWN-ISSUES.md](https://github.com/tiann/iDroid/blob/main/KNOWN-ISSUES.md#gpu)). The Adreno 610 and 618 are tested; on the 610, choose Fast in Settings > Graphics for Flutter apps. |
-| **Apps** | unencrypted `.ipa` files. App Store downloads are encrypted and will not run. |
+| **Apps** | unencrypted `.ipa` files. App Store downloads are encrypted and will not run. An app whose extensions alone are encrypted is installed without them. |
 | **Firmware** | iOS 27.2.1 for iPhone 14 (Apple's software, under Apple's license) |
 | **Tested on** | Poco X3 NFC (Snapdragon 732G, Android 12, Linux 4.14), Galaxy S23 Ultra (Snapdragon 8 Gen 2, Android 17) and Huawei nova 9 SE (Snapdragon 680, Android 11, Linux 4.19) |
 
@@ -167,7 +169,7 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 
 - Web videos do not play on the Huawei nova 9 SE: the player opens, then goes blank.
 - A web page opened in an app's first half minute can stay blank while its files download. Open it again.
-- The screen is at half brightness for about 8 seconds when iOS starts.
+- Some apps can refuse to sign you in, because their server asks Apple for proof of a genuine iPhone (App Attest).
 - iOS and its keyboard are in English only. Your app keeps its own languages.
 - Not tested yet: taking a picture with the camera, a GPS position, in-app purchases, and phones with 4 GB of RAM.
 
@@ -214,6 +216,7 @@ it and tap **Download iOS**.
 | [docs/structure.md](docs/structure.md) | every folder and file, and where to change what |
 | [docs/optimizations.md](docs/optimizations.md) | what is smaller and faster than iDroid, how, and by how much |
 | [docs/lse.md](docs/lse.md) | older processors (Armv8.0): how their missing instructions run, tests and speed |
+| [docs/logging.md](docs/logging.md) | recording logs of an app: sharing it, personal data, reading it |
 | [docs/building.md](docs/building.md) | building the APK, app mode, `fwprep ranges` |
 | [docs/slim-ios.md](docs/slim-ios.md) | for developers: making a slim iOS on your computer and putting it on the phone |
 | [docs/overlay.md](docs/overlay.md) | how the overlay sits on iDroid, every override, moving to a new iDroid release |
@@ -226,6 +229,19 @@ it and tap **Download iOS**.
 IpaEngine is based on [iDroid](https://github.com/tiann/iDroid) by tiann and contributors, and like iDroid it is free
 software under the GNU GPL, version 3 or later ([LICENSE](LICENSE)). It is not made or endorsed by the
 iDroid project, Apple or Google.
+
+[IpaBox](https://github.com/wkbin/IpaBox) is a separate project, also based on iDroid. Since
+[v0.33.0](https://github.com/wkbin/IpaBox/releases/tag/v0.33.0) it includes these features from IpaEngine, and credits it:
+
+- the 1.5 GB download, with the rest of iOS fetched on first use (the lazy store)
+- web page files fetched in the background, and the label that shows downloads
+- `ipa-board` in SpringBoard's place, with about 36 iOS services
+- iOS's permission questions as Android dialogs
+- ending idle helpers, and leaving out Siri's speech models
+- installing an app by registering only that app (`ipa-register`)
+- Android's back gesture inside iOS apps
+- faster Flutter apps, drawn in normal colour
+- iOS's crypto self-test run in full only once
 
 The logo's Android robot is reproduced or modified from work created and shared by Google and used according to terms
 described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).

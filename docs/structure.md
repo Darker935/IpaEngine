@@ -44,7 +44,8 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `IpaSettingsActivity.java` | The settings |
 | **Apps** | |
 | `IpaApps.java` | Lists, opens, switches and uninstalls apps; their shortcuts |
-| `CgbiPng.java`, `IpaPayload.java` (override) | Read an app's icon and its Info.plist |
+| `RecordLog.java`, `LogShare.java` (override) | Which app is recorded, and the logs' ZIP ([logging.md](logging.md)) |
+| `CgbiPng.java`, `IpaPayload.java` (override) | Read an app's icon, its Info.plist and whether its extensions are encrypted |
 | `InstallActivity.java`, `Installer.java` (overrides), `InstallDialog.java` | Import: the files picked, the jobs, the dialog |
 | **iOS** | |
 | `Kernel.java` (override) | Starts and stops iOS |
@@ -52,14 +53,14 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `AppBack.java` | Android's back inside the iOS app |
 | `AskDialog.java` | iOS's permission questions as Android dialogs |
 | `LazyStore.java`, `FetchProgress.java`, `FetchBadge.java` | Start the lazy store; show its progress |
-| `WebParts.java` | Fetches what web pages use when an app that links WebKit opens |
+| `WebParts.java` | Fetches what the number keypad uses when an app opens, and what web pages use if the app links WebKit |
 | `IosDownloadService.java` | Installs iOS from Apple's server |
 | `StopRuntime.java`, `BackgroundService.java` (override) | The notification and its Stop button |
 | **Device** | |
 | `Device.java`, `PhoneDisplay.java`, `PanelView.java` (overrides) | iOS's screen size and picture |
 | `Setup.java` (override) | The phone's requirements |
 | `SocketInput.java`; `BatteryLink.java`, `CameraLink.java`, `VideoDecoderLink.java` (overrides) | Links between Android and iOS |
-| `UpdateSite.java` (override) | Where new releases are looked for |
+| `UpdateSite.java`, `UpdateCheck.java` (overrides) | Where new releases are looked for, and which one is newer |
 
 `res/` has the icons (the launcher's are overrides), the colors and the text
 (`values/strings-ipa.xml`, and Arabic in `values-ar/`). `AndroidManifest.xml` and `res/xml/shortcuts.xml` are overrides.
@@ -73,11 +74,13 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `names.cpp`, `names.h` | Lazy names: asks the store for files and folders not made yet |
 | `crypto_check.cpp`, `crypto_check.h` | Runs iOS's crypto self-test whole once after an update, then without its tests |
 | `flush.cpp`, `flush.h` | Flushes the processor cache for shared code, only for the pages that are in memory |
+| `plain_pages.h` | Marks the pages that `vm_allocate` made and nothing changed since, so sharing one needs no look at the list of memory areas |
 | `prealloc.cpp`, `prealloc.h` | `F_PREALLOCATE`: reserves disk space for a file |
 | `timeline.cpp`, `timeline.h` | `--log time`: when each program starts and which services it talks to |
 | `loader.cpp`, `bsd.cpp`, `bsd_fs.cpp`, `bsd_sysctl.cpp`, `codesign.cpp`, `memobj.cpp`, `signals.cpp`, `trap.cpp`, `vm.cpp` (overrides) | Call `lazy.cpp` where iOS opens, reads, maps or runs a file |
 | `proc.cpp` (override) | Inserts `ipa-back.dylib` into the app |
 | `proc.cpp`, `ipc.cpp`, `iokit.cpp`, `log.h`, `main.cpp` (overrides) | Call `timeline.cpp` |
+| `log.cpp` (override) | Keeps the log's start and end, not what is between |
 | `path.cpp`, `path.h`, `darwin.cpp`, `bsd.cpp`, `bsd_fs.cpp`, `proc.cpp` (overrides) | Call `names.cpp` where iOS looks up a path or lists a folder |
 | `identity.cpp` (override) | The screen sizes iOS accepts |
 
@@ -117,7 +120,7 @@ to instead of Apple's SDK. `board/` also has the app's `Info.plist`.
 |---|---|
 | `overlay/` | `build.sh` (the APK), `stage.sh` (iDroid and the overlay in one tree), `check.sh` (overrides are up to date), `sync.sh` (a new iDroid version), `prebuilt.sh` (parts of iDroid's APK) |
 | `apk-builder/` | The Docker image the build runs in |
-| `slim/` | `slim`: `pack`, `unpack`, `send`, `scan`, `profile`, `serve`, `mirror`, `thin` (`main.go`, `profile.go`, `serve.go`, `mirror.go`, `names.go`). `mirror` keeps what is downloaded from Apple and limits it. `install-slim.sh` puts iOS on the phone. `index.py` writes the index of iOS's archive. `boot_set.py` lists what must be on the phone from the start |
+| `slim/` | `slim`: `pack`, `unpack`, `send`, `scan`, `profile`, `serve`, `mirror`, `thin` (`main.go`, `profile.go`, `serve.go`, `mirror.go`, `names.go`). `mirror` keeps what is downloaded from Apple and limits it. `install-slim.sh` puts iOS on the phone. `index.py` writes the index of iOS's archive. `boot_set.py` lists what must be on the phone from the start. `symbols.py` writes `symbols.profile` |
 | `slim/recipes/` | What to keep and prefetch: file names and byte ranges, no iOS data |
 | `measure/` | Scripts (`pages.sh`, `paths.py`, `sample.sh`, `cpu.sh`, `timeline.py`, `pages/`) and their results (`*.md`, with `*.txt`, `*.plist` and `*.json` beside them) |
 | `phone/` | `import-idroid-firmware.sh`: reuses iOS from an installed iDroid |
@@ -129,6 +132,8 @@ The recipes in `slim/recipes/`:
 |---|---|
 | `boot.json` | What must be on the phone before anything is fetched |
 | `web.profile` | What to fetch when an app with web pages, or a web view, first opens (76 MB) |
+| `keyboard.profile` | What to fetch for the number keypad once an app is on screen (2.7 MB; about 20 MB from Apple) |
+| `symbols.profile` | What to fetch for stack traces once an app is on screen (10 MB; about 14 MB from Apple) |
 | `app.profile` | What to prefetch for app mode, a new iOS's first start included (1.03 GB) |
 | `unused.txt` | Files and folders to leave out: Siri and others that no app used (`slim pack -skip`) |
 | `boot.profile` | What to prefetch for the Home Screen (2.17 GB) |
@@ -145,6 +150,7 @@ The recipes in `slim/recipes/`:
 | `overlay.md` | The overlay, each override, releases, the app's screens |
 | `lazy-store.md` | The lazy store's design |
 | `ipa-board.md` | The system app in SpringBoard's place |
+| `logging.md` | Recording logs of an app, and reading them |
 | `lse.md` | Older processors (Armv8.0): iOS's atomic and half-precision instructions in software |
 | `fast-launch.md` | The plan for faster starts, and what is done of it |
 | `releases/` | Each release's notes, which GitHub publishes with it |

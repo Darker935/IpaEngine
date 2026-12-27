@@ -239,6 +239,7 @@ final class IpaApps {
     /** Has ipa-board open the app that app mode names now; false if it does not listen. */
     private static boolean switchApp(Context c) {
         HomeReady.forget(c);  // written again once the app has its first picture
+        AppTurn.forget(c);
         MainActivity.awaitReady();
         return Installer.signal(openFifo(c), (byte) 'O');
     }
@@ -283,6 +284,7 @@ final class IpaApps {
             android.util.Log.w("IpaApps", "cannot mark the uninstall", e);
             ok = false;
         }
+        if (app.id.equals(RecordLog.app(c))) RecordLog.clear(c);
         greyPin(c, app.id, icon);
         return ok;
     }

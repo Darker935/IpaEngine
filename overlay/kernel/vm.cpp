@@ -24,6 +24,7 @@
 #include "log.h"
 #include "maps_reader.h"
 #include "memobj.h"
+#include "plain_pages.h"
 #include "shm.h"
 
 namespace idroid::vm {
@@ -534,6 +535,7 @@ static int map_region(uint64_t* addr_io, uint64_t size, uint64_t mask, uint32_t 
     return 3;
   }
   if (!claimed) mark(addr, len, true);
+  if (!staged && prot == (PROT_READ | PROT_WRITE)) memobj::g_plain.add(addr, addr + len);
   memobj::bump_maps_gen(addr, addr + len);
   *addr_io = addr;
   ILOG(kVm, "vm_map %s %#llx+%#llx flags %#x prot %d", staged ? "staged" : "anon", (unsigned long long)addr,
@@ -635,6 +637,7 @@ int deallocate(uint64_t a, uint64_t size) {
 bool write_code(uint64_t addr, const void* bytes, size_t n, bool cache_kept) {
   uint64_t page = round_down(addr), len = round_up(addr + n) - page;
   memobj::prepare_write(page, len);
+  memobj::g_plain.forget(page, page + len);
   if (!cache_kept) note_ro_cache_write(page, len);
   void* at = reinterpret_cast<void*>(page);
   if (mprotect(at, len, PROT_READ | PROT_WRITE | PROT_EXEC) == 0) {

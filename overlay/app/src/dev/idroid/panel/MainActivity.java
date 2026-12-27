@@ -211,6 +211,7 @@ public final class MainActivity extends Activity {
     private FetchProgress fetchProgress;
     /** iOS's questions, over iOS; null before onCreate got that far. */
     private AskDialog asks;
+    private AppTurn turn;  // app mode only
     /** App mode's start screen; null in the other modes. */
     private StartScreen startScreen;
 
@@ -343,7 +344,7 @@ public final class MainActivity extends Activity {
             return;
         }
         fetchProgress = FetchProgress.attach(this);  // the lazy store's progress, over iOS
-        asks = new AskDialog(this);
+        asks = new AskDialog(this, this::showHome);
         displayManager = getSystemService(DisplayManager.class);
         powerManager = getSystemService(android.os.PowerManager.class);
         BatteryLink.start(this);  // the phone's battery, for the iOS running here
@@ -377,6 +378,7 @@ public final class MainActivity extends Activity {
 
         audio = getSystemService(android.media.AudioManager.class);
         maxVolume = Math.max(1, audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         sentVolume = getSharedPreferences("volume", MODE_PRIVATE).getFloat("sent", -1);
         Device device = Device.current(this);
         watch = device == Device.WATCH;
@@ -394,10 +396,10 @@ public final class MainActivity extends Activity {
         panel = new PanelView(this);
         if (appMode(device)) {
             startScreen = new StartScreen(this, panel);
+            turn = new AppTurn(this, panel, this::applyRequestedOrientation);
             panel.setWholeEdgesBack(true);
         }
-        boolean portraitOnly = !watch && !mac && orientationLock == null;
-        if (portraitOnly) panel.setPortraitLocked(true);
+        if (!watch && !mac && orientationLock == null) panel.setPortraitLocked(true);  // until AppTurn says
         if (orientationLock != null) {
             panel.onOrientationResynced(orientationLock::onOrientationSettled);
             applyRequestedOrientation(orientationLock.initialRequestedOrientation());
@@ -409,7 +411,6 @@ public final class MainActivity extends Activity {
         if (device.ios()) {
             homeReady = new HomeReady(this, panel, new GuestShare(this, device.home(this)), () -> {
                 if (orientationLock != null) orientationLock.onHomeReady();
-                if (portraitOnly) lockGuestPortrait(device);
                 runOnUiThread(bluetooth::reconcile);
             });
         }
@@ -660,6 +661,9 @@ public final class MainActivity extends Activity {
             case KeyEvent.KEYCODE_VOLUME_UP:
             case KeyEvent.KEYCODE_VOLUME_DOWN:
                 if (watch) { usage = 0; break; }  // the Digital Crown, below
+                // In app mode there is no SpringBoard to answer them: Android changes the media
+                // volume and shows its slider, and volumePoll tells iOS the level.
+                if (appMode(Device.current(this))) return super.dispatchKeyEvent(e);
                 if (e.getRepeatCount() == 0 && (e.getAction() == KeyEvent.ACTION_DOWN || e.getAction() == KeyEvent.ACTION_UP))
                     volumeKeys.handle(e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP,
                             e.getAction() == KeyEvent.ACTION_DOWN, e.isCanceled(), !mac);
@@ -843,7 +847,11 @@ public final class MainActivity extends Activity {
         WindowInsetsController c = getWindow().getInsetsController();
         if (c == null) return;
         if (barsShown) {
-            c.show(WindowInsets.Type.systemBars());
+            // Lying, the picture needs the status bar's height; a swipe from the top shows the bar.
+            boolean lying = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.show(lying ? WindowInsets.Type.navigationBars() : WindowInsets.Type.systemBars());
+            if (lying) c.hide(WindowInsets.Type.statusBars());
             return;
         }
         c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
@@ -952,18 +960,6 @@ public final class MainActivity extends Activity {
         return device.ios() && appMode(device, this);
     }
 
-    /**
-     * Turns iOS's orientation lock on, now and again over the next 15 s: SpringBoard sets the
-     * lock it saved once it is up, which can follow the Home Screen's ready signal.
-     */
-    private void lockGuestPortrait(Device device) {
-        for (long delay : new long[] {0, 2000, 5000, 15000}) {
-            panel.postDelayed(() -> {
-                if (!isDestroyed()) new Thread(() -> Installer.setOrientationLocked(this, device, true)).start();
-            }, delay);
-        }
-    }
-
     /** The window's orientation from what the orientation lock is now (any thread). */
     private void syncRequestedOrientation() {
         if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
@@ -1032,6 +1028,8 @@ public final class MainActivity extends Activity {
         }
         if (mac && macControls != null) macControls.updateHardwareKeyboard(newConfig);
         if (panel != null && !mac && !watch) panel.syncRotation();
+        if (turn != null && resumed) turn.update();
+        if (barsShown) applyImmersiveMode();
     }
 
     private void applyPanelBrightness() {
@@ -1070,6 +1068,7 @@ public final class MainActivity extends Activity {
         }
         resumed = true;
         if (asks != null) asks.start();
+        if (turn != null) turn.start();
         refreshPowerState();
         bluetooth.focus(hasWindowFocus() && !isInPictureInPictureMode());
         syncMacDisplay();
@@ -1101,6 +1100,7 @@ public final class MainActivity extends Activity {
     protected void onPause() {
         resumed = false;
         if (asks != null) asks.stop();
+        if (turn != null) turn.stop();
         bluetooth.focus(false);
         returnKey.cancel();
         inputFocus(false);

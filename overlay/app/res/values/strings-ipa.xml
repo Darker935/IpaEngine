@@ -11,6 +11,7 @@
     <string name="fetch_waiting">Waiting for the iOS source…</string>
     <string name="fetch_error">Cannot reach the iOS source. Check the USB cable and adb reverse on the computer.</string>
     <string name="fetch_error_apple">Cannot reach Apple\'s server. Check the internet connection.</string>
+    <string name="fetch_missing">Some parts of iOS still need downloading. Reconnect to the internet to continue.</string>
     <string name="fetch_hide">Hide</string>
     <string name="fetch_files">Downloading iOS files…</string>
 
@@ -49,6 +50,19 @@
     <string name="home_pin">Add to home screen</string>
     <string name="home_pin_unsupported">This launcher cannot add shortcuts.</string>
     <string name="home_uninstall">Uninstall</string>
+    <!-- Recording logs of one app (RecordLog). -->
+    <string name="record_menu">Record logs</string>
+    <string name="record_confirm">Record logs of %1$s?</string>
+    <string name="record_detail">iOS restarts and the app opens. Repeat the problem, then come back here and tap Stop and share.\n\nThe app can be slower meanwhile. The logs can hold personal data. They stay on this phone until you share them.</string>
+    <string name="record_start">Record</string>
+    <string name="record_title">Recording logs of %1$s</string>
+    <string name="record_text">Open the app and repeat the problem, then stop here. iOS stops too.</string>
+    <string name="record_discard">Discard</string>
+    <string name="record_share">Stop and share</string>
+    <string name="record_ready">Share the logs? (%1$s)</string>
+    <string name="record_warning">They can hold personal data: names of files, what the app prints, and parts of what it saves or sends. A GitHub issue is public, so anyone can read logs attached to it.</string>
+    <string name="record_send">Share</string>
+    <string name="record_failed">This app cannot be recorded.</string>
     <string name="home_uninstall_confirm">Uninstall %1$s?</string>
     <string name="home_uninstall_detail">The app and its data are deleted. If iOS is running, it stops.</string>
     <string name="home_uninstall_shortcut">Its shortcut turns grey. Android lets only you remove it: hold it, then drag it to Remove.</string>
@@ -100,5 +114,6 @@
     <string name="install_close">Close</string>
     <string name="install_copying">Copying the app</string>
     <string name="install_installed">Installed</string>
+    <string name="install_left_out">Installed without these parts, which the App Store encrypted. Their features will not work:\n%1$s</string>
     <string name="install_cancel_late">iOS is already installing it, so it cannot be cancelled now.</string>
 </resources>

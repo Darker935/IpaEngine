@@ -19,8 +19,10 @@ import java.util.Arrays;
  * files/store.source names where the parts come from: "ipsw", Apple's server, or slim serve on
  * the PC, reached through adb reverse (http://127.0.0.1:47124). It listens on files/store.sock, logs its
  * fetches to files/store-fetch.log and writes its progress to files/store.progress
- * (FetchProgress shows it). files/web.profile, from the APK, lists what web pages use: the store
- * fetches it when a web view's process first starts.
+ * (FetchProgress shows it). files/web.profile, files/keyboard.profile and files/symbols.profile,
+ * from the APK, list what web pages, the number keypad and an error's stack trace use: the store
+ * fetches them when an app is on screen (WebParts), and web.profile also when a web view's process
+ * first starts.
  */
 final class LazyStore {
     private static final String TAG = "iDroid";
@@ -38,7 +40,9 @@ final class LazyStore {
         try {
             String source = source(files);
             sock.delete();
-            webProfile(c, new File(files, "web.profile"));
+            profile(c, files, "web.profile");
+            profile(c, files, "keyboard.profile");
+            profile(c, files, "symbols.profile");
             new File(files, "store.progress").delete();  // a stopped store's
             running = new ProcessBuilder(fwprep.getPath(), "store", "-root", root.getPath(), "-source", source)
                     .redirectErrorStream(true)
@@ -54,16 +58,17 @@ final class LazyStore {
         }
     }
 
-    /** Puts this APK's list in the file, unless it is there. */
-    private static void webProfile(Context c, File file) {
-        try (InputStream in = c.getAssets().open("ios/web.profile")) {
+    /** Puts this APK's list of that name in the app's files, unless it is there. */
+    private static void profile(Context c, File files, String name) {
+        File file = new File(files, name);
+        try (InputStream in = c.getAssets().open("ios/" + name)) {
             ByteArrayOutputStream list = new ByteArrayOutputStream();
             byte[] b = new byte[1 << 16];
             for (int n; (n = in.read(b)) > 0; ) list.write(b, 0, n);
             if (file.exists() && Arrays.equals(Files.readAllBytes(file.toPath()), list.toByteArray())) return;
             Files.write(file.toPath(), list.toByteArray());
         } catch (IOException e) {
-            Log.w(TAG, "no list for web pages", e);
+            Log.w(TAG, "no " + name, e);
         }
     }
 
@@ -73,11 +78,20 @@ final class LazyStore {
 
     /** What to tell the user when parts cannot be fetched. */
     static String unreachable(Context c) {
+        return unreachable(c, R.string.fetch_error_apple);
+    }
+
+    /** The same while iOS runs: the parts it has work, others are still to come. */
+    static String missing(Context c) {
+        return unreachable(c, R.string.fetch_missing);
+    }
+
+    private static String unreachable(Context c, int fromApple) {
         boolean apple = false;
         try {
             apple = source(Kernel.home(c)).startsWith("ipsw");
         } catch (IOException ignored) { }
-        return c.getString(apple ? R.string.fetch_error_apple : R.string.fetch_error);
+        return c.getString(apple ? fromApple : R.string.fetch_error);
     }
 
     /** Ends the store's process, if it runs. */

@@ -30,6 +30,7 @@
 #include "log.h"
 #include "maps_reader.h"
 #include "path.h"
+#include "plain_pages.h"
 #include "proc.h"
 #include "region_notes.h"
 #include "shm.h"
@@ -120,7 +121,7 @@ struct LocalMap {
   bool immutable;     // true => entry_id is an immutable CoW snapshot
 };
 
-RegionNotes g_regions;
+Notes g_regions;
 
 constexpr int kLocalMaps = 512;
 LocalMap g_local[kLocalMaps];
@@ -2224,7 +2225,11 @@ int make_entry(uint64_t* size, uint64_t offset, uint32_t permission, uint32_t pa
       bool shared_ok = true;
       int shared_id = -1;
       uint64_t base_off = 0;
-      visit_maps(addr, [&](uint64_t lo, uint64_t hi, uint64_t off, int host_prot, bool shared,
+      if (g_plain.all(addr, end)) {  // no need to look
+        slices.push_back({addr, end, PROT_READ | PROT_WRITE});
+        shared_ok = false;
+        cursor = end;
+      } else visit_maps(addr, [&](uint64_t lo, uint64_t hi, uint64_t off, int host_prot, bool shared,
                            const char* p) {
         if (lo > cursor) {
           covered = false;

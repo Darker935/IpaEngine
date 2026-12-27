@@ -274,6 +274,7 @@ seconds after iOS starts are slower and do not count.
 | Change | Where |
 |---|---|
 | The app list, import with progress and Cancel, uninstall | `HomeActivity`, `InstallDialog`, `IpaApps` |
+| An app with encrypted extensions is installed without them, and a note names them | `IpaPayload`, `Installer`, `InstallDialog` |
 | What the engine uses, closing an app, Stop | `HomeActivity`, `EngineUsage`, `StopRuntime` |
 | iOS downloaded from Apple by the app, with progress and Pause | `IosDownloadService`, `IpaSetupActivity` |
 | iOS's permission questions as Android dialogs | `AskDialog`, `ipa-board` |
@@ -281,9 +282,10 @@ seconds after iOS starts are slower and do not count.
 | Shortcuts that open the app directly; they turn grey after an uninstall | `OpenActivity`, `IpaApps` |
 | A start screen with the app's icon and the fetch's progress | `StartScreen` |
 | Android's bars and back gesture stay | `MainActivity`, `Device` |
+| Recording logs of one app | `RecordLog`, `LogShare` ([logging.md](logging.md)) |
 | Stop iOS from the notification | `BackgroundService`, `StopRuntime` |
 | A connection iOS resets no longer crashes the app | `SocketInput` |
-| Updates come from IpaEngine's releases | `UpdateSite` |
+| Updates come from IpaEngine's releases; a test version is offered its final release | `UpdateSite`, `UpdateCheck` |
 
 ## Tried and dropped
 

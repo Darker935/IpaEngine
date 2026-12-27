@@ -114,7 +114,8 @@ Write a release's notes in `docs/releases/TAG.md`, such as `docs/releases/v0.1.0
 ### Pre-releases
 
 A tag with a `-`, such as `v0.1.0-rc1`, makes a pre-release, which the app does not offer. A phone
-with `0.1.0-rc1` is not offered `0.1.0` either: install it by hand.
+with a pre-release is offered its final release: `0.3.0-rc1` gets `0.3.0`. In 0.2.0 and older it is
+not: install the final release by hand.
 
 ### GitHub secrets
 
@@ -179,35 +180,38 @@ them.
 | `kernel/loader.cpp` | Lazy store: maps executables and the dyld cache in pieces; fetches the cache pages it reads and patches before the fault handler is set. |
 | `kernel/isa_compat.cpp` | Calls `old_cpu` for the atomic and half-precision instructions of processors without LSE and FP16 ([lse.md](lse.md)). |
 | `kernel/log.h` | Adds the `time` log class. |
+| `kernel/log.cpp` | Keeps the log's first 16 MB and at least its last 32 MB; what is between takes no storage. |
 | `kernel/main.cpp` | Starts the timeline; `--log time`. |
-| `kernel/memobj.cpp` | Fetches missing cache pages read by the kernel. Calls `flush` for shared code mapped a second time. |
+| `kernel/memobj.cpp` | Fetches missing cache pages read by the kernel. Calls `flush` for shared code mapped a second time. `mach_make_memory_entry` asks `plain_pages.h` before it reads `/proc/self/maps`. |
 | `kernel/proc.cpp` | Timeline: exec and exit; lazy store: cache recording, lazy names, a web view's start. In app mode, inserts `ipa-back.dylib` into the app. Calls `crypto_check` at exec and exit. |
 | `kernel/signals.cpp` | Fetches a missing cache page on SIGSEGV/SIGBUS. iOS can pause the thread that waits for it (`fetch_fault`). |
 | `kernel/trap.cpp` | Retries a syscall that got EFAULT on a missing cache page. |
-| `kernel/vm.cpp` | Lazy store: munmap and mprotect keep the cache's holes. |
+| `kernel/vm.cpp` | Lazy store: munmap and mprotect keep the cache's holes. Marks new memory in `plain_pages.h`. |
 | `tools/fwprep/main.go` | Adds the `ranges` and `store` commands, and `cache -cpu-only`. |
 | `tools/fwprep/cache.go` | `cache -cpu-only`: only the code rewrites for the phone's CPU. Before the boot job adds new code patches, fetches their bytes from the lazy store (`lazypatch.go`). |
 | `tools/fwprep/launchd.go` | App mode: one app at boot, with fewer jobs; SpringBoard's job runs ipa-board (`board.go`). In every mode, no Siri speech models (`siri.go`). |
 | `tools/fwprep/with-apfs.sh` | Applies `go-apfs-locate.patch` too, for `fwprep index`. |
 | `scripts/build-apk.sh` | Packs `ipa-launch`, `ipa-register.dylib`, `ipa-back.dylib` and `IPABoard.app`; renames the package to `APP_ID`. |
 | `guest/installer/entitlements.plist` | Lets `idroid-installd` read an app's records from installd and register them with Launch Services. |
-| `app/.../MainActivity.java` | App mode keeps Android's bars; back goes back in the iOS app, then to the home screen (`AppBack.java`). Opens `IpaSetupActivity` before setup, and shows the start screen (`StartScreen.java`) and the lazy store's progress (`FetchProgress.java`). Shows iOS's questions (`AskDialog.java`). |
+| `app/.../MainActivity.java` | App mode keeps Android's bars; back goes back in the iOS app, then to the home screen (`AppBack.java`). Opens `IpaSetupActivity` before setup, and shows the start screen (`StartScreen.java`) and the lazy store's progress (`FetchProgress.java`). Shows iOS's questions (`AskDialog.java`). The volume buttons change Android's media volume, which iOS's follows. |
 | `app/.../Device.java` | App mode: iOS's screen is the space between the bars. |
 | `app/.../PhoneDisplay.java` | Screens between the bars, down to 16:9. |
 | `app/.../GuestFiles.java` | Starts the lazy store (`LazyStore.java`) before boot; installs `IPABoard.app`. |
-| `app/.../Kernel.java` | Turns off iOS's on-disk logs and forgets old questions before each boot; deletes the lazy names' list with iOS. |
+| `app/.../Kernel.java` | Adds the options that record an app ([logging.md](logging.md)). Turns off iOS's on-disk logs and forgets old questions before each boot; deletes the lazy names' list with iOS. |
 | `app/.../Setup.java` | Accepts Linux 4.14 on phones without PAuth. |
 | `app/.../BootAnimation.java` | IpaEngine's logo while iOS starts; in app mode the app's icon and a bar (`StartScreen.java`). |
 | `app/res/.../ic_launcher*.xml` | IpaEngine's icon, written by `tools/brand/gen_icon.py`. |
 | `app/AndroidManifest.xml` | `HomeActivity` is the launcher's entry; adds `IpaSetupActivity` and `IpaSettingsActivity`. |
 | `app/res/xml/shortcuts.xml` | The launcher's Settings shortcut opens `IpaSettingsActivity`. |
 | `app/res/drawable/ic_shortcut_settings.xml` | That shortcut's icon in IpaEngine's colors. |
-| `app/.../IpaPayload.java` | Its plist reader is open to `IpaApps.java`. |
+| `app/.../IpaPayload.java` | Its plist reader is open to `IpaApps.java`; finds an app's extensions that the App Store encrypted. |
 | `app/.../InstallActivity.java` | Hands the picked or shared IPA files to `HomeActivity`. |
-| `app/.../Installer.java` | Shows `InstallDialog`; records each payload's size and stops a cancelled job. |
+| `app/.../Installer.java` | Shows `InstallDialog`; records each payload's size, stops a cancelled job, and deletes encrypted extensions before iOS gets the app. |
 | `app/.../PanelView.java` | In app mode the start screen fades 0.3 s after ipa-board's ready signal when the app's picture came before it, and both edges are Android's back gesture along their whole length. |
 | `app/.../BatteryLink.java`, `CameraLink.java`, `VideoDecoderLink.java` | Read their sockets through `SocketInput.java`, so a connection iOS resets does not abort a debuggable build. |
+| `app/.../LogShare.java` | The logs' ZIP also has the lazy store's and ipa-board's logs, and the start of `ikernel.log` as well as its end. |
 | `app/.../UpdateSite.java` | The update check asks for IpaEngine's releases on GitHub. |
+| `app/.../UpdateCheck.java` | A test version (`0.3.0-rc1`) counts as older than its final release (`0.3.0`). |
 | `app/.../BackgroundService.java` | The running notification has a Stop button (`StopRuntime.java`): it ends iOS, the lazy store and the app. |
 
 ## The app's own screens
