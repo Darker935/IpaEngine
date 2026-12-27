@@ -143,7 +143,7 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 - **The engine at a glance.** The home screen shows the memory, processor, processes and storage in use, and which app is
   running. You can close that app, or stop iOS. A small label over the app shows when iOS downloads files.
 - **Home-screen shortcuts** open straight into the app.
-- **Landscape apps** (not in iDroid) open in landscape. Other apps turn with the phone, when they support it and Android's
+- **Landscape apps** open in landscape. Other apps turn with the phone, when they support it and Android's
   rotation is not locked.
 - **Permission questions.** When an app asks for the camera or your photos, iOS's question shows as an Android dialog.
 - **Android's back** goes back inside the iOS app first. From the app's first screen it brings you to your app list.
