@@ -197,7 +197,8 @@ type store struct {
 
 	aheadMu    sync.Mutex
 	aheadOf    map[string]bool // the profiles asked for: true while being fetched, false once there
-	urgent     atomic.Bool     // iOS waits for the profile being fetched
+	aheadNow   map[string]bool // those of them iOS waits for
+	urgent     atomic.Bool     // iOS waits for one of them
 	prefetchMu sync.Mutex      // held by the profile being fetched: one at a time
 
 	names *names // nil without root.names.gz

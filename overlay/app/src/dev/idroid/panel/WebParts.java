@@ -14,9 +14,10 @@ import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The parts of iOS that web pages use (files/web.profile): once an app that links WebKit is on
- * screen, the lazy store fetches the missing ones, after what the app asks for itself. On a
- * metered network they wait for the first web view (ikernel asks for them then).
+ * The parts of iOS that the lazy store fetches once an app is on screen, after what the app asks
+ * for itself: the number keypad's (files/keyboard.profile), then, if the app links WebKit, those
+ * of web pages (files/web.profile). On a metered network neither is fetched ahead: web pages'
+ * come with the first web view (ikernel asks for them then), the keypad's with its first opening.
  */
 final class WebParts {
     private static final String TAG = "iDroid";
@@ -31,24 +32,26 @@ final class WebParts {
         new Thread(() -> {
             String id = IpaApps.current(c);
             IpaApps.App app = id.isEmpty() || id.equals(IpaApps.NONE) ? null : IpaApps.find(c, id);
-            if (app == null || !usedBy(app.bundle, app.program)) return;
+            if (app == null) return;
             if (c.getSystemService(ConnectivityManager.class).isActiveNetworkMetered()) return;
+            File store = new File(Kernel.home(c), "store.sock");
             try {
-                ask(new File(Kernel.home(c), "store.sock"));
+                ask(store, "keyboard");
+                if (usedBy(app.bundle, app.program)) ask(store, "web");
             } catch (IOException e) {
-                Log.w(TAG, "cannot ask for the web parts", e);
+                Log.w(TAG, "cannot ask for parts of iOS", e);
             }
         }, "web-parts").start();
     }
 
-    private static void ask(File store) throws IOException {
+    private static void ask(File store, String profile) throws IOException {
         try (LocalSocket s = new LocalSocket()) {
             s.connect(new LocalSocketAddress(store.getPath(), LocalSocketAddress.Namespace.FILESYSTEM));
             s.setSoTimeout(5000);
-            s.getOutputStream().write("soon web\n".getBytes(StandardCharsets.US_ASCII));
+            s.getOutputStream().write(("soon " + profile + "\n").getBytes(StandardCharsets.US_ASCII));
             byte[] b = new byte[32];
             int n = s.getInputStream().read(b);
-            if (n < 2 || b[0] != 'o') Log.w(TAG, "the store does not fetch the web parts");
+            if (n < 2 || b[0] != 'o') Log.w(TAG, "the store does not fetch " + profile);
         }
     }
 

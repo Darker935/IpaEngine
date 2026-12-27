@@ -17,7 +17,8 @@ var aheadName = regexp.MustCompile(`^[a-z]+$`)
 // ahead starts fetching what NAME.profile beside the root lists and the root does not have yet,
 // and answers at once. The app shows its progress like the first prefetch's. A profile that
 // failed is fetched again the next time it is asked for. iOS's own requests go first, until
-// a call says that iOS waits for the profile now.
+// a call says that iOS waits for the profile now. Profiles are fetched one after another; while
+// iOS waits for one, the one before it is hurried too.
 func (s *store) ahead(name string, now bool) error {
 	if !aheadName.MatchString(name) {
 		return syscall.EINVAL
@@ -26,6 +27,7 @@ func (s *store) ahead(name string, now bool) error {
 	defer s.aheadMu.Unlock()
 	if running, asked := s.aheadOf[name]; asked {
 		if running && now {
+			s.aheadNow[name] = true
 			s.urgent.Store(true)
 		}
 		return nil
@@ -39,14 +41,19 @@ func (s *store) ahead(name string, now bool) error {
 	}
 	if s.aheadOf == nil {
 		s.aheadOf = map[string]bool{}
+		s.aheadNow = map[string]bool{}
 	}
 	s.aheadOf[name] = true
-	s.urgent.Store(now)
+	if now {
+		s.aheadNow[name] = true
+		s.urgent.Store(true)
+	}
 	go func() {
 		err := s.fetchAhead(name, ranges)
 		s.aheadMu.Lock()
 		defer s.aheadMu.Unlock()
-		s.urgent.Store(false)
+		delete(s.aheadNow, name)
+		s.urgent.Store(len(s.aheadNow) > 0)
 		if err != nil {
 			delete(s.aheadOf, name)
 		} else {

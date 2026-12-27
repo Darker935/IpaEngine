@@ -172,3 +172,47 @@ func TestSoon(t *testing.T) {
 		t.Errorf("%d fetches for 200 pieces", n)
 	}
 }
+
+// A profile iOS waits for hurries the one before it, and stays hurried when that one ends.
+func TestAheadTwo(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "root")
+	os.MkdirAll(root, 0o755)
+	p := filepath.Join(root, "f")
+	os.WriteFile(p, nil, 0o644)
+	os.Truncate(p, 64<<20)
+	for i, name := range []string{"keyboard", "web"} {
+		var list string
+		for j := range 100 {
+			list += fmt.Sprintf("root/f\t%d\t16384\n", (i*100+j)*64<<10)
+		}
+		os.WriteFile(filepath.Join(dir, name+".profile"), []byte(list), 0o644)
+	}
+	log, err := os.Create(filepath.Join(dir, "log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer log.Close()
+	src := &slow{wait: 10 * time.Millisecond}
+	s := &store{roots: []string{root}, source: src, files: map[string]*fileClaims{}, log: log}
+	s.needing.Store(1) // iOS is being served all the time
+	if err := s.ahead("keyboard", false); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(50 * time.Millisecond)
+	t0 := time.Now()
+	if err := s.ahead("web", true); err != nil {
+		t.Fatal(err)
+	}
+	for done := false; !done; time.Sleep(time.Millisecond) {
+		if time.Since(t0) > time.Second {
+			t.Fatalf("%d of 200 pieces after a second", src.fetches.Load())
+		}
+		s.aheadMu.Lock()
+		done = !s.aheadOf["keyboard"] && !s.aheadOf["web"]
+		s.aheadMu.Unlock()
+	}
+	if n := src.fetches.Load(); n != 200 || s.urgent.Load() {
+		t.Errorf("%d fetches for 200 pieces, urgent %v", n, s.urgent.Load())
+	}
+}

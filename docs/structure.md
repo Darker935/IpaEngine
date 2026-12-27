@@ -52,7 +52,7 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `AppBack.java` | Android's back inside the iOS app |
 | `AskDialog.java` | iOS's permission questions as Android dialogs |
 | `LazyStore.java`, `FetchProgress.java`, `FetchBadge.java` | Start the lazy store; show its progress |
-| `WebParts.java` | Fetches what web pages use when an app that links WebKit opens |
+| `WebParts.java` | Fetches what the number keypad uses when an app opens, and what web pages use if the app links WebKit |
 | `IosDownloadService.java` | Installs iOS from Apple's server |
 | `StopRuntime.java`, `BackgroundService.java` (override) | The notification and its Stop button |
 | **Device** | |
@@ -130,6 +130,7 @@ The recipes in `slim/recipes/`:
 |---|---|
 | `boot.json` | What must be on the phone before anything is fetched |
 | `web.profile` | What to fetch when an app with web pages, or a web view, first opens (76 MB) |
+| `keyboard.profile` | What to fetch for the number keypad once an app is on screen (2.7 MB; about 20 MB from Apple) |
 | `app.profile` | What to prefetch for app mode, a new iOS's first start included (1.03 GB) |
 | `unused.txt` | Files and folders to leave out: Siri and others that no app used (`slim pack -skip`) |
 | `boot.profile` | What to prefetch for the Home Screen (2.17 GB) |
