@@ -180,6 +180,8 @@ With a source that answers in 45 ms the profile took under 10 seconds, against a
 
 `recipes/keyboard.profile` is what the number keypad uses beyond `app.profile`: 56 runs in 16 files, 2.7 MB (about 20 MB from Apple), from the Poco's fetch log of a phone number field. `WebParts` sends `soon keyboard` when any app comes on screen, on a network that is not metered, before `soon web`. The store fetches one profile at a time; while iOS waits for one, the one before it is fetched at full speed too.
 
+`recipes/symbols.profile` is what iOS reads when an app makes a stack trace, such as for a failed connection: the symbol tables of 35 libraries, beyond `app.profile`: 30 runs in the cache's `dyldlinkedit` file, 10.1 MB (about 14 MB from Apple). `python tools/slim/symbols.py SYSTEM.tar` writes it from the full archive. `WebParts` sends `soon symbols` after `soon keyboard`.
+
 ## Compression
 
 Pieces stay as written: plain, in the file. Compression on the phone (pieces kept compressed and unpacked into memory on fault) is a later step on top of this one; the fault path is the same, only the store's source becomes a local compressed file.

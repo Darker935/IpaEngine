@@ -19,9 +19,10 @@ import java.util.Arrays;
  * files/store.source names where the parts come from: "ipsw", Apple's server, or slim serve on
  * the PC, reached through adb reverse (http://127.0.0.1:47124). It listens on files/store.sock, logs its
  * fetches to files/store-fetch.log and writes its progress to files/store.progress
- * (FetchProgress shows it). files/web.profile and files/keyboard.profile, from the APK, list what
- * web pages and the number keypad use: the store fetches them when an app is on screen
- * (WebParts), and web.profile also when a web view's process first starts.
+ * (FetchProgress shows it). files/web.profile, files/keyboard.profile and files/symbols.profile,
+ * from the APK, list what web pages, the number keypad and an error's stack trace use: the store
+ * fetches them when an app is on screen (WebParts), and web.profile also when a web view's process
+ * first starts.
  */
 final class LazyStore {
     private static final String TAG = "iDroid";
@@ -41,6 +42,7 @@ final class LazyStore {
             sock.delete();
             profile(c, files, "web.profile");
             profile(c, files, "keyboard.profile");
+            profile(c, files, "symbols.profile");
             new File(files, "store.progress").delete();  // a stopped store's
             running = new ProcessBuilder(fwprep.getPath(), "store", "-root", root.getPath(), "-source", source)
                     .redirectErrorStream(true)

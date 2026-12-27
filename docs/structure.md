@@ -118,7 +118,7 @@ to instead of Apple's SDK. `board/` also has the app's `Info.plist`.
 |---|---|
 | `overlay/` | `build.sh` (the APK), `stage.sh` (iDroid and the overlay in one tree), `check.sh` (overrides are up to date), `sync.sh` (a new iDroid version), `prebuilt.sh` (parts of iDroid's APK) |
 | `apk-builder/` | The Docker image the build runs in |
-| `slim/` | `slim`: `pack`, `unpack`, `send`, `scan`, `profile`, `serve`, `mirror`, `thin` (`main.go`, `profile.go`, `serve.go`, `mirror.go`, `names.go`). `mirror` keeps what is downloaded from Apple and limits it. `install-slim.sh` puts iOS on the phone. `index.py` writes the index of iOS's archive. `boot_set.py` lists what must be on the phone from the start |
+| `slim/` | `slim`: `pack`, `unpack`, `send`, `scan`, `profile`, `serve`, `mirror`, `thin` (`main.go`, `profile.go`, `serve.go`, `mirror.go`, `names.go`). `mirror` keeps what is downloaded from Apple and limits it. `install-slim.sh` puts iOS on the phone. `index.py` writes the index of iOS's archive. `boot_set.py` lists what must be on the phone from the start. `symbols.py` writes `symbols.profile` |
 | `slim/recipes/` | What to keep and prefetch: file names and byte ranges, no iOS data |
 | `measure/` | Scripts (`pages.sh`, `paths.py`, `sample.sh`, `cpu.sh`, `timeline.py`, `pages/`) and their results (`*.md`, with `*.txt`, `*.plist` and `*.json` beside them) |
 | `phone/` | `import-idroid-firmware.sh`: reuses iOS from an installed iDroid |
@@ -131,6 +131,7 @@ The recipes in `slim/recipes/`:
 | `boot.json` | What must be on the phone before anything is fetched |
 | `web.profile` | What to fetch when an app with web pages, or a web view, first opens (76 MB) |
 | `keyboard.profile` | What to fetch for the number keypad once an app is on screen (2.7 MB; about 20 MB from Apple) |
+| `symbols.profile` | What to fetch for stack traces once an app is on screen (10 MB; about 14 MB from Apple) |
 | `app.profile` | What to prefetch for app mode, a new iOS's first start included (1.03 GB) |
 | `unused.txt` | Files and folders to leave out: Siri and others that no app used (`slim pack -skip`) |
 | `boot.profile` | What to prefetch for the Home Screen (2.17 GB) |

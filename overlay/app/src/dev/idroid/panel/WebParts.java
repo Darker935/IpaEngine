@@ -15,9 +15,10 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * The parts of iOS that the lazy store fetches once an app is on screen, after what the app asks
- * for itself: the number keypad's (files/keyboard.profile), then, if the app links WebKit, those
- * of web pages (files/web.profile). On a metered network neither is fetched ahead: web pages'
- * come with the first web view (ikernel asks for them then), the keypad's with its first opening.
+ * for itself: the number keypad's (files/keyboard.profile), those an app reads when it makes a
+ * stack trace, such as for a failed connection (files/symbols.profile), then, if the app links
+ * WebKit, those of web pages (files/web.profile). On a metered network none is fetched ahead: web
+ * pages' come with the first web view (ikernel asks for them then), the others with their first use.
  */
 final class WebParts {
     private static final String TAG = "iDroid";
@@ -37,6 +38,7 @@ final class WebParts {
             File store = new File(Kernel.home(c), "store.sock");
             try {
                 ask(store, "keyboard");
+                ask(store, "symbols");
                 if (usedBy(app.bundle, app.program)) ask(store, "web");
             } catch (IOException e) {
                 Log.w(TAG, "cannot ask for parts of iOS", e);
