@@ -596,7 +596,17 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         }
         if (!hasExternal) layoutScreen(width, height);
         draw();
+        removeCallbacks(redraw);
+        for (int ms : REDRAWS_MS) postDelayed(redraw, ms);
     }
+
+    // The first canvas after a change of size can still have the old size, and Android then
+    // stretches the surface, with the GPU's layer in it, until the next one.
+    private static final int[] REDRAWS_MS = {50, 200, 600};
+    private final Runnable redraw = () -> {
+        synchronized (lock) { surfaceCleared = false; }
+        draw();
+    };
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
