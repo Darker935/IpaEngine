@@ -199,6 +199,7 @@ type store struct {
 	aheadOf    map[string]bool // the profiles asked for: true while being fetched, false once there
 	aheadNow   map[string]bool // those of them iOS waits for
 	urgent     atomic.Bool     // iOS waits for one of them
+	extra      atomic.Bool     // the profile being fetched is one of them, not the first prefetch
 	prefetchMu sync.Mutex      // held by the profile being fetched: one at a time
 
 	names *names // nil without root.names.gz
@@ -545,7 +546,7 @@ func (s *store) fetchRanges(ranges []profilePiece, workers int) error {
 				fetched.Add(n)
 				s.prog.done.Add(pc.n)
 				if err != nil && !errors.Is(err, os.ErrNotExist) {
-					s.prog.failed()
+					s.prefetchFailed()
 					fmt.Fprintf(os.Stderr, "store: prefetch: %s @%d+%d: %v\n", pc.p, pc.off, pc.n, err)
 					last.Store(&err)
 					failed.Add(1)

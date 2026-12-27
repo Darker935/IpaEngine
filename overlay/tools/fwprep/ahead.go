@@ -63,6 +63,14 @@ func (s *store) ahead(name string, now bool) error {
 	return nil
 }
 
+// prefetchFailed tells the app of a failed prefetch, unless it is a profile that iOS does not
+// wait for: that one is fetched again the next time it is asked for.
+func (s *store) prefetchFailed() {
+	if !s.extra.Load() || s.urgent.Load() {
+		s.prog.failed()
+	}
+}
+
 func (s *store) fetchAhead(name string, ranges []profilePiece) error {
 	s.prefetchMu.Lock()
 	defer s.prefetchMu.Unlock()
@@ -71,6 +79,8 @@ func (s *store) fetchAhead(name string, ranges []profilePiece) error {
 		return nil
 	}
 	fmt.Printf("store: ahead: %s, %d ranges\n", name, len(ranges))
+	s.extra.Store(true)
+	defer s.extra.Store(false)
 	s.prog.total.Store(0)
 	s.prog.done.Store(0)
 	s.prog.ended.Store(0)

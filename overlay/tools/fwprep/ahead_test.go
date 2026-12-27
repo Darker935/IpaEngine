@@ -216,3 +216,41 @@ func TestAheadTwo(t *testing.T) {
 		t.Errorf("%d fetches for 200 pieces, urgent %v", n, s.urgent.Load())
 	}
 }
+
+// A profile that cannot be fetched is an error for the app only while iOS waits for it.
+func TestAheadFails(t *testing.T) {
+	for _, now := range []bool{false, true} {
+		dir := t.TempDir()
+		root := filepath.Join(dir, "root")
+		os.MkdirAll(root, 0o755)
+		p := filepath.Join(root, "f")
+		os.WriteFile(p, nil, 0o644)
+		os.Truncate(p, 1<<20)
+		list := filepath.Join(dir, "web.profile")
+		os.WriteFile(list, []byte("root/f\t0\t65536\n"), 0o644)
+		log, err := os.Create(filepath.Join(dir, "log"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer log.Close()
+		src := &slow{}
+		src.bad.Store(true)
+		s := &store{roots: []string{root}, source: src, files: map[string]*fileClaims{}, log: log}
+		if err := s.ahead("web", now); err != nil {
+			t.Fatal(err)
+		}
+		for end := time.Now().Add(5 * time.Second); s.prog.ended.Load() == 0; time.Sleep(time.Millisecond) {
+			if time.Now().After(end) {
+				t.Fatal("does not end")
+			}
+		}
+		if told := s.prog.lastErr.Load() != 0; told != now {
+			t.Errorf("iOS waits %v: the app is told %v", now, told)
+		}
+		s.prog.lastErr.Store(0)
+		s.prefetch(list) // the first prefetch
+		if s.prog.lastErr.Load() == 0 {
+			t.Error("the app is not told of the first prefetch")
+		}
+	}
+}
