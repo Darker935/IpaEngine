@@ -114,7 +114,8 @@ Write a release's notes in `docs/releases/TAG.md`, such as `docs/releases/v0.1.0
 ### Pre-releases
 
 A tag with a `-`, such as `v0.1.0-rc1`, makes a pre-release, which the app does not offer. A phone
-with `0.1.0-rc1` is not offered `0.1.0` either: install it by hand.
+with a pre-release is offered its final release: `0.3.0-rc1` gets `0.3.0`. In 0.2.0 and older it is
+not: install the final release by hand.
 
 ### GitHub secrets
 
@@ -208,6 +209,7 @@ them.
 | `app/.../PanelView.java` | In app mode the start screen fades 0.3 s after ipa-board's ready signal when the app's picture came before it, and both edges are Android's back gesture along their whole length. |
 | `app/.../BatteryLink.java`, `CameraLink.java`, `VideoDecoderLink.java` | Read their sockets through `SocketInput.java`, so a connection iOS resets does not abort a debuggable build. |
 | `app/.../UpdateSite.java` | The update check asks for IpaEngine's releases on GitHub. |
+| `app/.../UpdateCheck.java` | A test version (`0.3.0-rc1`) counts as older than its final release (`0.3.0`). |
 | `app/.../BackgroundService.java` | The running notification has a Stop button (`StopRuntime.java`): it ends iOS, the lazy store and the app. |
 
 ## The app's own screens

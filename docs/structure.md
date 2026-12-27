@@ -59,7 +59,7 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `Device.java`, `PhoneDisplay.java`, `PanelView.java` (overrides) | iOS's screen size and picture |
 | `Setup.java` (override) | The phone's requirements |
 | `SocketInput.java`; `BatteryLink.java`, `CameraLink.java`, `VideoDecoderLink.java` (overrides) | Links between Android and iOS |
-| `UpdateSite.java` (override) | Where new releases are looked for |
+| `UpdateSite.java`, `UpdateCheck.java` (overrides) | Where new releases are looked for, and which one is newer |
 
 `res/` has the icons (the launcher's are overrides), the colors and the text
 (`values/strings-ipa.xml`, and Arabic in `values-ar/`). `AndroidManifest.xml` and `res/xml/shortcuts.xml` are overrides.

@@ -283,7 +283,7 @@ seconds after iOS starts are slower and do not count.
 | Android's bars and back gesture stay | `MainActivity`, `Device` |
 | Stop iOS from the notification | `BackgroundService`, `StopRuntime` |
 | A connection iOS resets no longer crashes the app | `SocketInput` |
-| Updates come from IpaEngine's releases | `UpdateSite` |
+| Updates come from IpaEngine's releases; a test version is offered its final release | `UpdateSite`, `UpdateCheck` |
 
 ## Tried and dropped
 
