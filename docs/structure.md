@@ -44,6 +44,7 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `IpaSettingsActivity.java` | The settings |
 | **Apps** | |
 | `IpaApps.java` | Lists, opens, switches and uninstalls apps; their shortcuts |
+| `RecordLog.java`, `LogShare.java` (override) | Which app is recorded, and the logs' ZIP ([logging.md](logging.md)) |
 | `CgbiPng.java`, `IpaPayload.java` (override) | Read an app's icon, its Info.plist and whether its extensions are encrypted |
 | `InstallActivity.java`, `Installer.java` (overrides), `InstallDialog.java` | Import: the files picked, the jobs, the dialog |
 | **iOS** | |
@@ -79,6 +80,7 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `loader.cpp`, `bsd.cpp`, `bsd_fs.cpp`, `bsd_sysctl.cpp`, `codesign.cpp`, `memobj.cpp`, `signals.cpp`, `trap.cpp`, `vm.cpp` (overrides) | Call `lazy.cpp` where iOS opens, reads, maps or runs a file |
 | `proc.cpp` (override) | Inserts `ipa-back.dylib` into the app |
 | `proc.cpp`, `ipc.cpp`, `iokit.cpp`, `log.h`, `main.cpp` (overrides) | Call `timeline.cpp` |
+| `log.cpp` (override) | Keeps the log's start and end, not what is between |
 | `path.cpp`, `path.h`, `darwin.cpp`, `bsd.cpp`, `bsd_fs.cpp`, `proc.cpp` (overrides) | Call `names.cpp` where iOS looks up a path or lists a folder |
 | `identity.cpp` (override) | The screen sizes iOS accepts |
 
@@ -148,6 +150,7 @@ The recipes in `slim/recipes/`:
 | `overlay.md` | The overlay, each override, releases, the app's screens |
 | `lazy-store.md` | The lazy store's design |
 | `ipa-board.md` | The system app in SpringBoard's place |
+| `logging.md` | Recording a log of an app, and reading it |
 | `lse.md` | Older processors (Armv8.0): iOS's atomic and half-precision instructions in software |
 | `fast-launch.md` | The plan for faster starts, and what is done of it |
 | `releases/` | Each release's notes, which GitHub publishes with it |

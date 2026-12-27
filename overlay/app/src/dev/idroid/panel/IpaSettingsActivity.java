@@ -98,7 +98,7 @@ public final class IpaSettingsActivity extends Activity {
         ui.row(g, getString(R.string.battery_item), getString(battery ? R.string.battery_off : R.string.battery_on),
                 v -> allowBackground());
         ui.row(g, getString(R.string.ipa_settings_stop), getString(R.string.ipa_settings_stop_detail), v -> confirmStop());
-        ui.row(g, getString(R.string.settings_logs), getString(R.string.settings_logs_detail), v -> shareLogs());
+        ui.row(g, getString(R.string.settings_logs), getString(R.string.settings_logs_detail), v -> confirmLogs());
 
         g = ui.card(body, getString(R.string.ipa_settings_about));
         versionRow(g);
@@ -191,6 +191,20 @@ public final class IpaSettingsActivity extends Activity {
                 .setMessage(R.string.ipa_settings_stop_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.running_stop, (d, w) -> StopRuntime.run(this))
+                .show();
+    }
+
+    /** Shares the logs; while an app is recorded (RecordLog) it first says what they can hold. */
+    private void confirmLogs() {
+        if (RecordLog.app(this) == null) {
+            shareLogs();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.record_title, RecordLog.name(this)))
+                .setMessage(R.string.record_warning)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.record_send, (d, w) -> shareLogs())
                 .show();
     }
 

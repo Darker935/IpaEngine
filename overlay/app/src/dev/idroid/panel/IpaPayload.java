@@ -117,7 +117,7 @@ final class IpaPayload {
     }
 
     /** The executable a bundle's Info.plist names, or null. */
-    private static File executable(File bundle) {
+    static File executable(File bundle) {
         File plist = new File(bundle, "Info.plist");
         if (!plist.isFile() || plist.length() > MAX_INFO) return null;
         try {

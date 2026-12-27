@@ -305,6 +305,7 @@ final class Kernel {
             cmd.add("--serial");
             cmd.add(customSerial);
         }
+        if (!safe && device == Device.PHONE) cmd.addAll(RecordLog.options(c));
         int beforeExtra = cmd.size();
         cmd.addAll(extra);
         boolean requestsGpu = BootStats.requestsGpu(cmd);

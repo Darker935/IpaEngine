@@ -284,6 +284,7 @@ final class IpaApps {
             android.util.Log.w("IpaApps", "cannot mark the uninstall", e);
             ok = false;
         }
+        if (app.id.equals(RecordLog.app(c))) RecordLog.clear(c);
         greyPin(c, app.id, icon);
         return ok;
     }
