@@ -227,6 +227,19 @@ IpaEngine is based on [iDroid](https://github.com/tiann/iDroid) by tiann and con
 software under the GNU GPL, version 3 or later ([LICENSE](LICENSE)). It is not made or endorsed by the
 iDroid project, Apple or Google.
 
+[IpaBox](https://github.com/wkbin/IpaBox) is a separate project, also based on iDroid. Since
+[v0.33.0](https://github.com/wkbin/IpaBox/releases/tag/v0.33.0) it includes these features from IpaEngine, and credits it:
+
+- the 1.5 GB download, with the rest of iOS fetched on first use (the lazy store)
+- web page files fetched in the background, and the label that shows downloads
+- `ipa-board` in SpringBoard's place, with about 36 iOS services
+- iOS's permission questions as Android dialogs
+- ending idle helpers, and leaving out Siri's speech models
+- installing an app by registering only that app (`ipa-register`)
+- Android's back gesture inside iOS apps
+- faster Flutter apps, drawn in normal colour
+- iOS's crypto self-test run in full only once
+
 The logo's Android robot is reproduced or modified from work created and shared by Google and used according to terms
 described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
 
