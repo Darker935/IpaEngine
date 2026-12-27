@@ -44,7 +44,7 @@ Java files are in `src/dev/idroid/panel/`. "Override" is a changed copy of an iD
 | `IpaSettingsActivity.java` | The settings |
 | **Apps** | |
 | `IpaApps.java` | Lists, opens, switches and uninstalls apps; their shortcuts |
-| `CgbiPng.java`, `IpaPayload.java` (override) | Read an app's icon and its Info.plist |
+| `CgbiPng.java`, `IpaPayload.java` (override) | Read an app's icon, its Info.plist and whether its extensions are encrypted |
 | `InstallActivity.java`, `Installer.java` (overrides), `InstallDialog.java` | Import: the files picked, the jobs, the dialog |
 | **iOS** | |
 | `Kernel.java` (override) | Starts and stops iOS |

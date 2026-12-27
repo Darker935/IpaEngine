@@ -159,7 +159,7 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 | **Memory** | 4 GB RAM or more. Tested with 6 GB and 12 GB; 4 GB is not tested yet. |
 | **Free storage** | 3 GB for the install, plus your apps |
 | **GPU** | a GPU iDroid supports ([iDroid's KNOWN-ISSUES.md](https://github.com/tiann/iDroid/blob/main/KNOWN-ISSUES.md#gpu)). The Adreno 610 and 618 are tested; on the 610, choose Fast in Settings > Graphics for Flutter apps. |
-| **Apps** | unencrypted `.ipa` files. App Store downloads are encrypted and will not run. |
+| **Apps** | unencrypted `.ipa` files. App Store downloads are encrypted and will not run. An app whose extensions alone are encrypted is installed without them. |
 | **Firmware** | iOS 27.2.1 for iPhone 14 (Apple's software, under Apple's license) |
 | **Tested on** | Poco X3 NFC (Snapdragon 732G, Android 12, Linux 4.14), Galaxy S23 Ultra (Snapdragon 8 Gen 2, Android 17) and Huawei nova 9 SE (Snapdragon 680, Android 11, Linux 4.19) |
 

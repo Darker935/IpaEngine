@@ -90,5 +90,6 @@
     <string name="install_close">إغلاق</string>
     <string name="install_copying">جارٍ نسخ التطبيق</string>
     <string name="install_installed">تم التثبيت</string>
+    <string name="install_left_out">أجزاء مشفّرة من المتجر لم تُثبَّت، لذا لن تعمل ميزاتها:\n%1$s</string>
     <string name="install_cancel_late">النظام يثبّته الآن، لذا لا يمكن الإلغاء.</string>
 </resources>

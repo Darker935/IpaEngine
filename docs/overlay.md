@@ -203,9 +203,9 @@ them.
 | `app/AndroidManifest.xml` | `HomeActivity` is the launcher's entry; adds `IpaSetupActivity` and `IpaSettingsActivity`. |
 | `app/res/xml/shortcuts.xml` | The launcher's Settings shortcut opens `IpaSettingsActivity`. |
 | `app/res/drawable/ic_shortcut_settings.xml` | That shortcut's icon in IpaEngine's colors. |
-| `app/.../IpaPayload.java` | Its plist reader is open to `IpaApps.java`. |
+| `app/.../IpaPayload.java` | Its plist reader is open to `IpaApps.java`; finds an app's extensions that the App Store encrypted. |
 | `app/.../InstallActivity.java` | Hands the picked or shared IPA files to `HomeActivity`. |
-| `app/.../Installer.java` | Shows `InstallDialog`; records each payload's size and stops a cancelled job. |
+| `app/.../Installer.java` | Shows `InstallDialog`; records each payload's size, stops a cancelled job, and deletes encrypted extensions before iOS gets the app. |
 | `app/.../PanelView.java` | In app mode the start screen fades 0.3 s after ipa-board's ready signal when the app's picture came before it, and both edges are Android's back gesture along their whole length. |
 | `app/.../BatteryLink.java`, `CameraLink.java`, `VideoDecoderLink.java` | Read their sockets through `SocketInput.java`, so a connection iOS resets does not abort a debuggable build. |
 | `app/.../UpdateSite.java` | The update check asks for IpaEngine's releases on GitHub. |

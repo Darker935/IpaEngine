@@ -274,6 +274,7 @@ seconds after iOS starts are slower and do not count.
 | Change | Where |
 |---|---|
 | The app list, import with progress and Cancel, uninstall | `HomeActivity`, `InstallDialog`, `IpaApps` |
+| An app with encrypted extensions is installed without them, and a note names them | `IpaPayload`, `Installer`, `InstallDialog` |
 | What the engine uses, closing an app, Stop | `HomeActivity`, `EngineUsage`, `StopRuntime` |
 | iOS downloaded from Apple by the app, with progress and Pause | `IosDownloadService`, `IpaSetupActivity` |
 | iOS's permission questions as Android dialogs | `AskDialog`, `ipa-board` |
