@@ -11,8 +11,6 @@ Import an `.ipa`, tap it, and it opens like any Android app.<br>
 
 ### [Download the APK](https://github.com/Ma7moud3ly/IpaEngine/releases/latest)
 
-[How to install](#install)
-
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Android%20arm64-3DDC84?logo=android&logoColor=white)
 [![Based on iDroid](https://img.shields.io/badge/based%20on-iDroid%20v0.11.0-34C470)](https://github.com/tiann/iDroid)
@@ -145,6 +143,8 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 - **The engine at a glance.** The home screen shows the memory, processor, processes and storage in use, and which app is
   running. You can close that app, or stop iOS. A small label over the app shows when iOS downloads files.
 - **Home-screen shortcuts** open straight into the app.
+- **Landscape apps** (not in iDroid) open in landscape. Other apps turn with the phone, when they support it and Android's
+  rotation is not locked.
 - **Permission questions.** When an app asks for the camera or your photos, iOS's question shows as an Android dialog.
 - **Android's back** goes back inside the iOS app first. From the app's first screen it brings you to your app list.
 - **Stop iOS** from the home screen or the notification when you are done, to save battery and memory.
@@ -169,7 +169,7 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 
 - Web videos do not play on the Huawei nova 9 SE: the player opens, then goes blank.
 - A web page opened in an app's first half minute can stay blank while its files download. Open it again.
-- The screen is at half brightness for about 8 seconds when iOS starts.
+- Some apps can refuse to sign you in, because their server asks Apple for proof of a genuine iPhone (App Attest).
 - iOS and its keyboard are in English only. Your app keeps its own languages.
 - Not tested yet: taking a picture with the camera, a GPS position, in-app purchases, and phones with 4 GB of RAM.
 
