@@ -293,6 +293,13 @@ final class Kernel {
             cmd.add("--system-env");
             cmd.add("CA_DISABLE_ASYNCHRONOUS=1");
         }
+        if (device.ios()) {
+            // No HDR headroom: with it iOS draws normal content at about a quarter of its light
+            // and asks the display for as much more, which Android's screen does not follow. iOS
+            // does that for some seconds at each start.
+            cmd.add("--system-env");
+            cmd.add("CA_DISPLAY_EDR_HEADROOM=1");
+        }
         if (customSerial != null) {
             cmd.add("--serial");
             cmd.add(customSerial);
