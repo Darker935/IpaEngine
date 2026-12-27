@@ -16,7 +16,8 @@ ipa-board reads the FIFO `/private/var/idroid/app-open`. At a byte it reads app-
 that names another app, it ends the one that runs (`FBApplicationProcess killForReason:`),
 waits up to 3 s for it to be gone, and launches the other with a new scene. iOS keeps running.
 
-The byte `B` in that FIFO is Android's back; see [Back](#back).
+The byte `B` in that FIFO is Android's back; see [Back](#back). The bytes `1` to `4` say how the
+phone is held; see [Turning](#turning).
 
 When the app ends by itself, ipa-board launches it again after 1 s, with a new scene. After 5 runs in a
 row that each ended within 60 s, or never drew, it stops trying. `/private/var/tmp/ipa-board.log` has
@@ -47,6 +48,27 @@ answer, and the alert shows again when an app is opened.
 
 The dialog also goes away when iOS takes the alert back or its time is over. Only the texts and up
 to three buttons are shown: no pictures, maps or text fields.
+
+## Turning
+
+An app is shown in the orientations it supports. The app turns its own picture inside a scene that
+stays portrait, as on an iPhone, and Android's window turns with it:
+
+1. ipa-board writes the orientations the app can be shown in to `/private/var/idroid/app-turns`: a
+   number with the bit `1 << n` for each (1 portrait, 2 upside down, 3 and 4 landscape). They are
+   those of its `Info.plist` until `ipa-back.dylib`, in the app's own process, says which its front
+   screen supports (the state of the notification `ma7moud3ly.ipaengine.turns`), and are written
+   again when that changes.
+2. `AppTurn.java` turns the window and writes `1` to `4` to `app-open`: how the phone is held then.
+3. ipa-board gives that to the scene (`setDeviceOrientation:`), and the app turns.
+
+| The app supports | Android's window |
+|---|---|
+| Portrait | stays portrait |
+| Landscape | stays landscape, either way round if the app allows both |
+| Both | turns with the phone; stays as it is when Android's rotation is locked |
+
+While the window is landscape, Android's status bar is hidden; a swipe from the top edge shows it.
 
 ## Camera
 

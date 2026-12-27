@@ -414,6 +414,11 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         synchronized (lock) { return quarterTurns == 0 || (orientationSynced && !orientationResyncPosted); }
     }
 
+    /** How the panel is held, as UIDeviceOrientation numbers it: 1 portrait, 2 upside down, 3 and 4 landscape. */
+    int orientation() {
+        synchronized (lock) { return quarterTurns == 1 ? 3 : quarterTurns == 2 ? 2 : quarterTurns == 3 ? 4 : 1; }
+    }
+
     /** Told (on the main thread) each time the panel has re-sent its orientation to SpringBoard. */
     void onOrientationResynced(Runnable r) {
         onOrientationResynced = r;

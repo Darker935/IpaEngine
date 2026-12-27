@@ -132,6 +132,7 @@ final class Kernel {
         SafeModeNotice.forget(c);
         HomeReady.forget(c);  // the new system says again when its Home Screen is up
         AskDialog.forget(c);
+        AppTurn.forget(c);
         quietLogs(home);
         OrientationLockSync.forget(c);
         new InstallJobs(home).discardPreviews();

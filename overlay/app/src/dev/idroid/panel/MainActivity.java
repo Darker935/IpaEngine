@@ -211,6 +211,7 @@ public final class MainActivity extends Activity {
     private FetchProgress fetchProgress;
     /** iOS's questions, over iOS; null before onCreate got that far. */
     private AskDialog asks;
+    private AppTurn turn;  // app mode only
     /** App mode's start screen; null in the other modes. */
     private StartScreen startScreen;
 
@@ -395,10 +396,10 @@ public final class MainActivity extends Activity {
         panel = new PanelView(this);
         if (appMode(device)) {
             startScreen = new StartScreen(this, panel);
+            turn = new AppTurn(this, panel, this::applyRequestedOrientation);
             panel.setWholeEdgesBack(true);
         }
-        boolean portraitOnly = !watch && !mac && orientationLock == null;
-        if (portraitOnly) panel.setPortraitLocked(true);
+        if (!watch && !mac && orientationLock == null) panel.setPortraitLocked(true);  // until AppTurn says
         if (orientationLock != null) {
             panel.onOrientationResynced(orientationLock::onOrientationSettled);
             applyRequestedOrientation(orientationLock.initialRequestedOrientation());
@@ -410,7 +411,6 @@ public final class MainActivity extends Activity {
         if (device.ios()) {
             homeReady = new HomeReady(this, panel, new GuestShare(this, device.home(this)), () -> {
                 if (orientationLock != null) orientationLock.onHomeReady();
-                if (portraitOnly) lockGuestPortrait(device);
                 runOnUiThread(bluetooth::reconcile);
             });
         }
@@ -847,7 +847,11 @@ public final class MainActivity extends Activity {
         WindowInsetsController c = getWindow().getInsetsController();
         if (c == null) return;
         if (barsShown) {
-            c.show(WindowInsets.Type.systemBars());
+            // Lying, the picture needs the status bar's height; a swipe from the top shows the bar.
+            boolean lying = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.show(lying ? WindowInsets.Type.navigationBars() : WindowInsets.Type.systemBars());
+            if (lying) c.hide(WindowInsets.Type.statusBars());
             return;
         }
         c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
@@ -956,18 +960,6 @@ public final class MainActivity extends Activity {
         return device.ios() && appMode(device, this);
     }
 
-    /**
-     * Turns iOS's orientation lock on, now and again over the next 15 s: SpringBoard sets the
-     * lock it saved once it is up, which can follow the Home Screen's ready signal.
-     */
-    private void lockGuestPortrait(Device device) {
-        for (long delay : new long[] {0, 2000, 5000, 15000}) {
-            panel.postDelayed(() -> {
-                if (!isDestroyed()) new Thread(() -> Installer.setOrientationLocked(this, device, true)).start();
-            }, delay);
-        }
-    }
-
     /** The window's orientation from what the orientation lock is now (any thread). */
     private void syncRequestedOrientation() {
         if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
@@ -1036,6 +1028,8 @@ public final class MainActivity extends Activity {
         }
         if (mac && macControls != null) macControls.updateHardwareKeyboard(newConfig);
         if (panel != null && !mac && !watch) panel.syncRotation();
+        if (turn != null && resumed) turn.update();
+        if (barsShown) applyImmersiveMode();
     }
 
     private void applyPanelBrightness() {
@@ -1074,6 +1068,7 @@ public final class MainActivity extends Activity {
         }
         resumed = true;
         if (asks != null) asks.start();
+        if (turn != null) turn.start();
         refreshPowerState();
         bluetooth.focus(hasWindowFocus() && !isInPictureInPictureMode());
         syncMacDisplay();
@@ -1105,6 +1100,7 @@ public final class MainActivity extends Activity {
     protected void onPause() {
         resumed = false;
         if (asks != null) asks.stop();
+        if (turn != null) turn.stop();
         bluetooth.focus(false);
         returnKey.cancel();
         inputFocus(false);

@@ -239,6 +239,7 @@ final class IpaApps {
     /** Has ipa-board open the app that app mode names now; false if it does not listen. */
     private static boolean switchApp(Context c) {
         HomeReady.forget(c);  // written again once the app has its first picture
+        AppTurn.forget(c);
         MainActivity.awaitReady();
         return Installer.signal(openFifo(c), (byte) 'O');
     }
