@@ -169,7 +169,6 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 
 - Web videos do not play on the Huawei nova 9 SE: the player opens, then goes blank.
 - A web page opened in an app's first half minute can stay blank while its files download. Open it again.
-- Some apps can refuse to sign you in, because their server asks Apple for proof of a genuine iPhone (App Attest).
 - iOS and its keyboard are in English only. Your app keeps its own languages.
 - Not tested yet: taking a picture with the camera, a GPS position, in-app purchases, and phones with 4 GB of RAM.
 
