@@ -148,7 +148,7 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 - **Permission questions.** When an app asks for the camera or your photos, iOS's question shows as an Android dialog.
 - **Android's back** goes back inside the iOS app first. From the app's first screen it brings you to your app list.
 - **Stop iOS** from the home screen or the notification when you are done, to save battery and memory.
-- **Record a log** of one app (not in iDroid). Its menu records what the app asks of iOS and what it prints, to report a
+- **Record logs** of one app (not in iDroid). Its menu records what the app asks of iOS and what it prints, to report a
   white screen, a crash or a button that does nothing ([how](docs/logging.md)).
 - **Settings:** light or dark theme, English or Arabic, sharp or fast graphics, battery optimization, stop iOS, and share logs.
 
@@ -216,7 +216,7 @@ it and tap **Download iOS**.
 | [docs/structure.md](docs/structure.md) | every folder and file, and where to change what |
 | [docs/optimizations.md](docs/optimizations.md) | what is smaller and faster than iDroid, how, and by how much |
 | [docs/lse.md](docs/lse.md) | older processors (Armv8.0): how their missing instructions run, tests and speed |
-| [docs/logging.md](docs/logging.md) | recording a log of an app: sharing it, personal data, reading it |
+| [docs/logging.md](docs/logging.md) | recording logs of an app: sharing it, personal data, reading it |
 | [docs/building.md](docs/building.md) | building the APK, app mode, `fwprep ranges` |
 | [docs/slim-ios.md](docs/slim-ios.md) | for developers: making a slim iOS on your computer and putting it on the phone |
 | [docs/overlay.md](docs/overlay.md) | how the overlay sits on iDroid, every override, moving to a new iDroid release |

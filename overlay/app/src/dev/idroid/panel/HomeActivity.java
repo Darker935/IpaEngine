@@ -319,10 +319,7 @@ public final class HomeActivity extends Activity {
                     error = e.toString();
                 }
             }
-            if (error == null) {  // a failed one can be tried again
-                RecordLog.clear(app);
-                new java.io.File(Kernel.home(app), "ikernel.log").delete();  // the ZIP has it
-            }
+            if (error == null) RecordLog.clear(app);  // a failed one can be tried again
             java.io.File ready = zip;
             String failed = error;
             runOnUiThread(() -> {

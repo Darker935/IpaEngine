@@ -47,7 +47,7 @@ final class LogShare {
             File home = Kernel.home(c);
             text(out, "device.txt", "Collected " + new Date() + "\n\n" + SettingsActivity.device(c)
                     + "- Saved IPv4 default route: " + NetworkSummary.ipv4(new File(home, "network-v4"))
-                    + (RecordLog.app(c) == null ? "" : "- Recorded app: " + RecordLog.app(c) + "\n")
+                    + (RecordLog.app(c) == null ? "" : "\n- Recorded app: " + RecordLog.app(c))
                     + "\n\n" + listing(home));
             ends(out, "ikernel.log", new File(home, "ikernel.log"), LOG_HEAD, KERNEL_TAIL);
             tail(out, "ipa-board.log", new File(home, "root/private/var/tmp/ipa-board.log"), LOG_TAIL);

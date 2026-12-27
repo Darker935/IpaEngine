@@ -1,18 +1,18 @@
-# Recording a log of an app
+# Recording logs of an app
 
-**Record a log** writes down what one iOS app asks of iOS and what it prints, while you repeat a problem.
+**Record logs** writes down what one iOS app asks of iOS and what it prints, while you repeat a problem.
 Use it to report an app that shows a white screen, closes by itself, or has a button that does nothing.
 
 ## Record and share
 
-1. On IpaEngine's home screen, tap **⋮** next to the app, then **Record a log**.
+1. On IpaEngine's home screen, tap **⋮** next to the app, then **Record logs**.
 2. Tap **Record**. iOS restarts and the app opens.
 3. Repeat the problem.
 4. Go back to IpaEngine and tap **Stop and share**. iOS stops, and the logs go into a ZIP file.
 5. Read the note about personal data, tap **Share**, and choose where to send it.
 
 The home screen shows a card while an app is recorded. The recording stays on, also when iOS starts again,
-until you tap **Stop and share** or **Discard**. Discard deletes what was recorded.
+until you tap **Stop and share** or **Discard**. Discard deletes what was recorded, and so does uninstalling the app.
 
 For a report, open an [issue](https://github.com/Ma7moud3ly/IpaEngine/issues), say what you did and at what
 time the problem came, and attach the ZIP.

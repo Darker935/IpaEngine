@@ -12,7 +12,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * "Record a log" in an app's menu (HomeActivity): while it is on, each start of iOS has ikernel
+ * "Record logs" in an app's menu (HomeActivity): while it is on, each start of iOS has ikernel
  * write what that app's programs, its own and its extensions', ask of iOS, and what they print, to
  * ikernel.log. It stays on until the user stops it; docs/logging.md.
  */
@@ -44,9 +44,10 @@ final class RecordLog {
                 .putString(PROGRAMS, programs).commit();
     }
 
-    /** Records nothing from iOS's next start on. */
+    /** Ends the recording and deletes its logs. For when iOS is off. */
     static void clear(Context c) {
         prefs(c).edit().clear().commit();
+        for (String log : new String[] {"ikernel.log", "ikernel.previous.log"}) new File(Kernel.home(c), log).delete();
     }
 
     /** The names of an app's program and of its extensions', as --only takes them: with commas between. */

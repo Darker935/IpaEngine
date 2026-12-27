@@ -150,7 +150,7 @@ The recipes in `slim/recipes/`:
 | `overlay.md` | The overlay, each override, releases, the app's screens |
 | `lazy-store.md` | The lazy store's design |
 | `ipa-board.md` | The system app in SpringBoard's place |
-| `logging.md` | Recording a log of an app, and reading it |
+| `logging.md` | Recording logs of an app, and reading them |
 | `lse.md` | Older processors (Armv8.0): iOS's atomic and half-precision instructions in software |
 | `fast-launch.md` | The plan for faster starts, and what is done of it |
 | `releases/` | Each release's notes, which GitHub publishes with it |

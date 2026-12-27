@@ -282,7 +282,7 @@ seconds after iOS starts are slower and do not count.
 | Shortcuts that open the app directly; they turn grey after an uninstall | `OpenActivity`, `IpaApps` |
 | A start screen with the app's icon and the fetch's progress | `StartScreen` |
 | Android's bars and back gesture stay | `MainActivity`, `Device` |
-| Recording a log of one app | `RecordLog`, `LogShare` ([logging.md](logging.md)) |
+| Recording logs of one app | `RecordLog`, `LogShare` ([logging.md](logging.md)) |
 | Stop iOS from the notification | `BackgroundService`, `StopRuntime` |
 | A connection iOS resets no longer crashes the app | `SocketInput` |
 | Updates come from IpaEngine's releases; a test version is offered its final release | `UpdateSite`, `UpdateCheck` |
