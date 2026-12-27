@@ -343,7 +343,7 @@ public final class MainActivity extends Activity {
             return;
         }
         fetchProgress = FetchProgress.attach(this);  // the lazy store's progress, over iOS
-        asks = new AskDialog(this);
+        asks = new AskDialog(this, this::showHome);
         displayManager = getSystemService(DisplayManager.class);
         powerManager = getSystemService(android.os.PowerManager.class);
         BatteryLink.start(this);  // the phone's battery, for the iOS running here

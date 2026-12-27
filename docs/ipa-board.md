@@ -42,6 +42,9 @@ alert that SpringBoard shows. ipa-board receives it and the Android app shows it
    button to `answer-N` (0 default, 1 alternate, 2 other, 3 none) and the byte `A` to `app-open`.
 3. ipa-board sends the button to the daemon that asked, and deletes both files.
 
+Back on an alert with one button presses it. On any other it opens IpaEngine's home without an
+answer, and the alert shows again when an app is opened.
+
 The dialog also goes away when iOS takes the alert back or its time is over. Only the texts and up
 to three buttons are shown: no pictures, maps or text fields.
 
