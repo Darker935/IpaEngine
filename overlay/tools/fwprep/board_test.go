@@ -57,6 +57,15 @@ func TestIPABoardServices(t *testing.T) {
 	}
 }
 
+// mediaplaybackd plays an app's own video and sound files only with mediaparserd, which reads them.
+func TestPlaybackJobs(t *testing.T) {
+	for _, label := range []string{"com.apple.mediaplaybackd", "com.apple.mediaparserd", "com.apple.videocodecd", "com.apple.audiomxd"} {
+		if !ipaBoardJobs[label] {
+			t.Errorf("%s does not stay", label)
+		}
+	}
+}
+
 // MobileGestalt's daemon stays until its cache is there and is the root's iOS version's.
 func TestGestaltJob(t *testing.T) {
 	root := t.TempDir()
