@@ -19,7 +19,7 @@
   <key>UIApplicationShowsViewsWhileLocked</key><true/>
   <key>UIApplicationSystemWindowsSecureKey</key><true/>
   <!-- FrontBoard's services on the system app port; the app's scene is in workspace
-       dev.ipa.board (ipa-board.c). -->
+       dev.ipa.board (ipa-board.c). The notification server asserts that its domain is here. -->
   <key>BSServiceDomains</key>
   <dict>
     <key>com.apple.frontboard</key>
@@ -38,6 +38,20 @@
             <key>DefaultWorkspace</key><string>dev.ipa.board</string>
             <key>InjectEndpoint</key><true/>
             <key>RegisterWorkspaces</key><array><string>dev.ipa.board</string></array>
+          </dict>
+        </dict>
+      </dict>
+    </dict>
+    <key>com.apple.usernotifications.systemservice</key>
+    <dict>
+      <key>MachName</key><string>com.apple.usernotifications.systemservice</string>
+      <key>Services</key>
+      <dict>
+        <key>com.apple.usernotifications.systemservice</key>
+        <dict>
+          <key>Options</key>
+          <dict>
+            <key>isAutomatic</key><true/>
           </dict>
         </dict>
       </dict>

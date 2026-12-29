@@ -3,7 +3,7 @@
 ipa-board takes SpringBoard's place in app mode. It is iOS's system app (the process
 backboardd and FrontBoard work with), launches the one app `/private/var/idroid/app-mode`
 names, and shows its scene full screen. There is no Home Screen, Lock Screen, wallpaper,
-widgets, notifications, Control Center or Siri.
+widgets, notification banners, Control Center or Siri.
 
 When app-mode holds `-` (no app imported yet), ipa-board starts and opens nothing, so iOS
 can install the first IPA.
@@ -34,8 +34,8 @@ launch if it has none by then, or when it stops trying. It posts it once for eac
 
 ## Questions
 
-iOS asks whether an app may use the camera, the microphone, the photos or the location with an
-alert that SpringBoard shows. ipa-board receives it and the Android app shows it:
+iOS asks whether an app may use the camera, the microphone, the photos or the location, or send
+notifications, with an alert that SpringBoard shows. ipa-board receives it and the Android app shows it:
 
 1. ipa-board takes the Mach service `com.apple.SBUserNotification` and writes the alert's texts
    to `/private/var/idroid/ask-N` (N from 0 to 7).
@@ -48,6 +48,23 @@ answer, and the alert shows again when an app is opened.
 
 The dialog also goes away when iOS takes the alert back or its time is over. Only the texts and up
 to three buttons are shown: no pictures, maps or text fields.
+
+## Notifications
+
+An app may ask to send notifications. iOS's question then shows as the others do, and iOS keeps the
+answer. The notifications themselves are not shown, and there is no push.
+
+`UNUserNotificationCenter` talks to `usernotificationsd`, which passes each request on to a server in
+SpringBoard's process. `runNotifications` runs that server in ipa-board:
+
+1. It gives BulletinBoard its queue (`__BBServerQueue`) and makes `BBServer`, which keeps the
+   permissions in `/private/var/mobile/Library/BulletinBoard`.
+2. When `BBServer` has loaded, it sets the state of the notification
+   `com.apple.bulletinboard.listeningForConnections` to 1. `BBServer` registers no app before that.
+3. It makes `UNSUserNotificationServer`, which answers the app and asks the question.
+
+`BBServer` waits for `com.apple.pearld` to say whether Face ID has a face. That daemon is off and
+ipa-board holds its name, so `askNoFaces` takes the place of the method that asks.
 
 ## Turning
 
@@ -198,10 +215,11 @@ app mode, `fwprep job` (`overlay/tools/fwprep/board.go`, `launchd.go`):
 
 - points SpringBoard's job at ipa-board, with only `PurpleSystemAppPort`,
   `com.apple.frontboard.systemappservices`, `com.apple.frontboard.workspace`,
-  `com.apple.UIKit.statusbarserver`, `com.apple.UIKit.KeyboardManagement.hosted` and
-  `com.apple.SBUserNotification` left in its `MachServices`, and the names in `ipaBoardHeld` added:
-  services that are off. `startGeo` answers each request to `com.apple.geod` with an empty dictionary,
-  which `locationd` waits for; requests to the others stay unread;
+  `com.apple.UIKit.statusbarserver`, `com.apple.UIKit.KeyboardManagement.hosted`,
+  `com.apple.SBUserNotification` and the notification server's names left in its `MachServices`, and
+  the names in `ipaBoardHeld` added: services that are off. `startGeo` answers each request to
+  `com.apple.geod` with an empty dictionary, which `locationd` waits for; requests to the others
+  stay unread;
 - removes the ipa-launch job;
 - renames `AXSpringBoardServerInstance.framework` to `….ipa-board-off`. Accessibility loads it
   into the system app when the app comes to the foreground, and it links SpringBoardUI, which

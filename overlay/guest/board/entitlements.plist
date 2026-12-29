@@ -50,5 +50,10 @@
   <key>com.apple.private.hid.client.event-dispatch</key><true/>
   <key>com.apple.private.hid.client.service-protected</key><true/>
   <key>com.apple.private.hid.manager.client</key><true/>
+  <!-- The notification server: BBServer, which is in ipa-board too, and usernotificationsd. -->
+  <key>com.apple.bulletinboard.dataprovider</key><true/>
+  <key>com.apple.bulletinboard.observer</key><true/>
+  <key>com.apple.bulletinboard.settings</key><true/>
+  <key>com.apple.private.usernotifications.coreservice</key><true/>
 </dict>
 </plist>

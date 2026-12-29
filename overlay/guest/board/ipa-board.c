@@ -13,6 +13,7 @@
 // and has the Android app ask them (startAsks): the file ask-N beside app-open is a question,
 // answer-N the button, and the byte 'A' in app-open says that there is an answer.
 // It answers for com.apple.geod, with nothing (startGeo).
+// It runs iOS's notification server, for apps that ask to send notifications (runNotifications).
 // No Home Screen, Lock Screen, wallpaper or widgets. It logs to /private/var/tmp/ipa-board.log.
 // After an uninstall (the Android app writes /private/var/idroid/ls-rebuild) it rebuilds
 // Launch Services' database, which then drops the deleted app.
@@ -41,7 +42,9 @@ extern int vsnprintf(char *buf, size_t n, const char *fmt, __builtin_va_list ap)
 extern int gettimeofday(void *tv, void *tz);
 extern unsigned notify_post(const char *name);
 extern unsigned notify_register_dispatch(const char *name, int *token, void *queue, void *handler);
+extern unsigned notify_register_check(const char *name, int *token);
 extern unsigned notify_get_state(int token, unsigned long *state);
+extern unsigned notify_set_state(int token, unsigned long state);
 extern char _dispatch_main_q[];
 extern int unlink(const char *path);
 extern int mkfifo(const char *path, unsigned short mode);
@@ -517,6 +520,54 @@ static void startGeo(void) {
     resume(peer);
   });
   resume(service);
+}
+
+// BBServer asks com.apple.pearld whether Face ID has a face, and waits for the answer. That daemon is off, and
+// ipa-board's own job has its name (ipaBoardHeld in board.go): none would come.
+static void askNoFaces(id self, SEL cmd) { (void)self, (void)cmd; }
+
+// Runs iOS's notification server, which SpringBoard has in its own process. usernotificationsd passes on to it
+// what an app asks of UNUserNotificationCenter. BBServer keeps each app's permission; UNSUserNotificationServer
+// answers the app, and has iOS ask through kAskService. On its own thread: it reads the installed apps.
+static void *runNotifications(void *arg) {
+  (void)arg;
+  dlopen("/System/Library/PrivateFrameworks/BulletinBoard.framework/BulletinBoard", RTLD_NOW);
+  dlopen("/System/Library/PrivateFrameworks/UserNotificationsServer.framework/UserNotificationsServer", RTLD_NOW);
+  static const char kLoad[] = "_loadDataProvidersAndSettings";
+  static const char kListening[] = "com.apple.bulletinboard.listeningForConnections";
+  void *(*createQueue)(const char *, void *) =
+      (void *(*)(const char *, void *))dlsym(RTLD_DEFAULT, "dispatch_queue_create");
+  void (*async)(void *, void *) = (void (*)(void *, void *))dlsym(RTLD_DEFAULT, "dispatch_async");
+  void *(*replaceMethod)(Class, SEL, void *, const char *) =
+      (void *(*)(Class, SEL, void *, const char *))dlsym(RTLD_DEFAULT, "class_replaceMethod");
+  void **serverQueue = dlsym(RTLD_DEFAULT, "__BBServerQueue");  // BulletinBoard's own, for its host to set
+  Class bulletins = getClass("BBServer"), faces = getClass("BBBiometricResource");
+  Class server = getClass("UNSUserNotificationServer");
+  if (!createQueue || !async || !replaceMethod || !serverQueue || !faces || !can(server, "sharedInstance") ||
+      !bulletins || !M1(BOOL, bulletins, "instancesRespondToSelector:", SEL, selector(kLoad))) {
+    blog("no notification server: BBServer %p, UNSUserNotificationServer %p", bulletins, server);
+    return 0;
+  }
+  void *pool = poolPush ? poolPush() : 0;
+  replaceMethod(faces, selector("_updateHasEnrolledPearlIdentities"), (void *)askNoFaces, "v@:");
+  *serverQueue = createQueue("ma7moud3ly.ipaengine.bulletins", 0);
+  static id store;  // kept: nothing else retains it
+  store = M1(id, M0(id, bulletins, "alloc"), "initWithQueue:", id, *serverQueue);
+  async(*serverQueue, ^{
+    M0(void, store, kLoad);
+    // BBServer registers no app until its host says so with this state.
+    int token;
+    if (notify_register_check(kListening, &token) || notify_set_state(token, 1) || notify_post(kListening))
+      blog("BBServer registers no app");
+  });
+  blog("notification server %p", M0(id, server, "sharedInstance"));  // waits for BBServer to load
+  if (pool) poolPop(pool);
+  return 0;
+}
+
+static void startNotifications(void) {
+  void *thread;
+  if (pthread_create(&thread, 0, runNotifications, 0) != 0) blog("no thread for notifications");
 }
 
 static void watchBacks(void) {
@@ -1000,6 +1051,7 @@ static BOOL didFinishLaunching(id self, SEL cmd, id app, id options) {
   watchTurns();
   startAsks();
   startGeo();
+  startNotifications();
   void *opens;
   if (pthread_create(&opens, 0, watchOpens, 0) != 0) blog("no thread for opens");
   // No app chosen yet: iOS runs to install one.

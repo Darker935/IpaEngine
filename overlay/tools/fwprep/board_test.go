@@ -5,6 +5,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/blacktop/go-plist"
@@ -53,6 +54,19 @@ func TestIPABoardServices(t *testing.T) {
 	for _, label := range []string{"com.apple.aonsensed", "com.apple.geod", "com.apple.biometrickitd.pearl", "com.apple.bluetoothd"} {
 		if ipaBoardJobs[label] {
 			t.Errorf("%s stays, and ipa-board has its service", label)
+		}
+	}
+}
+
+// An app that asks to send notifications reaches usernotificationsd, which passes it on to the server in
+// ipa-board. That server keeps the answer in BBServer.
+func TestNotificationJobs(t *testing.T) {
+	if !ipaBoardJobs["com.apple.usernotificationsd"] {
+		t.Error("com.apple.usernotificationsd does not stay")
+	}
+	for _, name := range []string{"com.apple.usernotifications.usernotificationservice", "com.apple.bulletinboard.settingsconnection"} {
+		if !slices.Contains(ipaBoardServices, name) {
+			t.Errorf("ipa-board does not have %s", name)
 		}
 	}
 }

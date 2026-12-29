@@ -20,6 +20,15 @@ var ipaBoardServices = []string{
 	"com.apple.UIKit.statusbarserver",
 	"com.apple.UIKit.KeyboardManagement.hosted",
 	"com.apple.SBUserNotification", // iOS's questions, such as whether the app may use the camera
+	// The notification server's (runNotifications in ipa-board.c), and BBServer's.
+	"com.apple.usernotifications.usernotificationservice",
+	"com.apple.usernotifications.usernotificationsettingsservice",
+	"com.apple.usernotifications.remotenotificationservice",
+	"com.apple.usernotifications.systemservice",
+	"com.apple.bulletinboard.settingsconnection",
+	"com.apple.bulletinboard.observerconnection",
+	"com.apple.bulletinboard.dataproviderconnection",
+	"com.apple.bulletinboard.serverconduitconnection",
 }
 
 // ipaBoardHeld are Mach services of daemons that are off, which ipa-board's job has instead. The
@@ -38,8 +47,8 @@ var ipaBoardHeld = []string{
 // starts with iOS or with any app, the second when an app asks for it.
 //
 // Off, because every app would start them: com.apple.logd and logd_helper (logd does not run
-// without it), com.apple.usernotificationsd, com.apple.accountsd, com.apple.geod, com.apple.nehelper,
-// com.apple.UserEventAgent-System, com.apple.powerd, com.apple.fseventsd.
+// without it), com.apple.accountsd, com.apple.geod, com.apple.nehelper, com.apple.UserEventAgent-System,
+// com.apple.powerd, com.apple.fseventsd.
 //
 // gestaltJob stays only while gestaltCached is false.
 var ipaBoardJobs = map[string]bool{
@@ -81,6 +90,7 @@ var ipaBoardJobs = map[string]bool{
 	"com.apple.storekitd":                      true, // in-app purchases
 	"com.apple.mobile.installd":                true,
 	"com.apple.installcoordinationd":           true,
+	"com.apple.usernotificationsd":             true, // passes what apps ask on to ipa-board
 }
 
 // gestaltJob writes gestaltCache: what MobileGestalt tells each process about the device, the
