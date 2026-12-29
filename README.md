@@ -172,7 +172,7 @@ The design notes behind each step are in [docs/lazy-store.md](docs/lazy-store.md
 - iOS and its keyboard are in English only. Your app keeps its own languages.
 - Not tested yet: taking a picture with the camera, a GPS position, in-app purchases, and phones with 4 GB of RAM.
 
-Found another one? [Open an issue](https://github.com/Ma7moud3ly/IpaEngine/issues).
+Found another one? [Open an issue](https://github.com/Ma7moud3ly/IpaEngine/issues/new/choose).
 
 ## Structure
 
